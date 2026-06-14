@@ -1,0 +1,23 @@
+{
+  "version": "v0.1.0",
+  "modes": [
+    {
+      "id": "full",
+      "label": "Full flash (recommended for new devices, erases stored data)",
+      "filename": "a1keyer-cardputer-v0.1.0-merged.bin",
+      "size": 666928,
+      "sha256": "b85bf2c2bd9d62ca40d9b95474b359ba9d3e774b87487bb7c513523f55a9ef08",
+      "offset": "0x0",
+      "eraseAll": true
+    },
+    {
+      "id": "app",
+      "label": "App update only (preserves your saved settings)",
+      "filename": "a1keyer-cardputer-v0.1.0.bin",
+      "size": 601392,
+      "sha256": "672fc9255cd58ddde670481037e0e8dda7587e27cc03a2fc7f02d0c2fd3711bf",
+      "offset": "0x10000",
+      "eraseAll": false
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A1Keyer Web Flasher</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "esptool-js": "https://cdn.jsdelivr.net/npm/esptool-js@0.6.0/+esm"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main>
+    <h1>A1Keyer Web Flasher</h1>
+    <p class="subtitle">Flash the latest A1Keyer firmware to your M5Stack Cardputer ADV (ESP32-S3).</p>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <div class="mode" id="mode-row" hidden>
+      <label for="mode">Flash mode:</label>
+      <select id="mode"></select>
+    </div>
+
+    <div class="actions">
+      <button id="connect" type="button">1. Connect device</button>
+      <button id="flash" type="button" disabled>2. Flash latest firmware</button>
+    </div>
+
+    <div class="status">
+      <div id="version">Firmware: loading…</div>
+      <div id="status">Ready.</div>
+      <progress id="progress" value="0" max="1"></progress>
+    </div>
+
+    <details>
+      <summary>Log</summary>
+      <pre id="log"></pre>
+    </details>
+
+    <footer>
+      <p>Uses <a href="https://github.com/espressif/esptool-js" target="_blank" rel="noopener">esptool-js</a> (Apache-2.0) over WebSerial. Requires Chrome or Edge on desktop, or Chrome on Android.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
