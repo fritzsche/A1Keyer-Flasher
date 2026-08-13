@@ -17,6 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
     flashBtn: $('flash'),
     modeSelectEl: $('mode'),
     modeRowEl: $('mode-row'),
+    versionSelectEl: $('version'),
+    versionRowEl: $('version-row'),
   });
 
   if (SerialConnector.isInsecureContext()) {

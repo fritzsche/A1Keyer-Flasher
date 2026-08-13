@@ -1,7 +1,7 @@
 import { Errors } from './Errors.js';
 
 export class ProgressReporter {
-  constructor({ statusEl, versionEl, progressEl, logEl, bannerEl, connectBtn, flashBtn, modeSelectEl, modeRowEl }) {
+  constructor({ statusEl, versionEl, progressEl, logEl, bannerEl, connectBtn, flashBtn, modeSelectEl, modeRowEl, versionSelectEl, versionRowEl }) {
     this.statusEl = statusEl;
     this.versionEl = versionEl;
     this.progressEl = progressEl;
@@ -11,6 +11,8 @@ export class ProgressReporter {
     this.flashBtn = flashBtn;
     this.modeSelectEl = modeSelectEl;
     this.modeRowEl = modeRowEl;
+    this.versionSelectEl = versionSelectEl;
+    this.versionRowEl = versionRowEl;
     this.connected = false;
     this.busy = false;
   }
@@ -67,6 +69,25 @@ export class ProgressReporter {
 
   getSelectedModeId() {
     return this.modeSelectEl ? this.modeSelectEl.value : null;
+  }
+
+  setVersionOptions(versions, defaultVersion) {
+    if (!this.versionSelectEl) return;
+    this.versionSelectEl.innerHTML = '';
+    for (const v of versions) {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      this.versionSelectEl.appendChild(opt);
+    }
+    this.versionSelectEl.value = defaultVersion || versions[0];
+    if (this.versionRowEl) {
+      this.versionRowEl.hidden = versions.length < 2;
+    }
+  }
+
+  getSelectedVersion() {
+    return this.versionSelectEl ? this.versionSelectEl.value : null;
   }
 
   showBanner(title, hint) {

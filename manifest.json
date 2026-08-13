@@ -1,23 +1,74 @@
 {
-  "version": "v0.2.0",
-  "modes": [
+  "defaultVersion": "v0.3.0",
+  "versions": [
     {
-      "id": "full",
-      "label": "Full flash — recommended for new devices. Erases stored data: keyer settings (WPM, frequency, volume, keyer type, radio-keying output) AND saved Wi-Fi credentials. Use this if you want a clean state.",
-      "filename": "a1keyer-cardputer-v0.2.0-merged.bin",
-      "size": 1252304,
-      "sha256": "b9eb8eec57e56182e14b5408285a22bc8209bb6b39377eddddc58dd98d3dd577",
-      "offset": "0x0",
-      "eraseAll": true
+      "version": "v0.3.0",
+      "modes": [
+        {
+          "id": "full",
+          "label": "Full flash — recommended for new devices. Erases stored data: keyer settings (WPM, frequency, volume, keyer type, radio-keying output) AND saved Wi-Fi credentials. Use this if you want a clean state.",
+          "filename": "a1keyer-cardputer-v0.3.0-merged.bin",
+          "size": 1252560,
+          "sha256": "f1e290294b65be79d6c4385ec5d1c78c2a37b9badaaa082f12c7cbb123187c22",
+          "offset": "0x0",
+          "eraseAll": true
+        },
+        {
+          "id": "app",
+          "label": "App update only — preserves stored data: keyer settings AND saved Wi-Fi credentials. Use this to upgrade without losing your configuration.",
+          "filename": "a1keyer-cardputer-v0.3.0.bin",
+          "size": 1187024,
+          "sha256": "6e3f18e86c31291429d8226b62a6aa7ea1d083bd10eb83de4e4b604298f82ebc",
+          "offset": "0x10000",
+          "eraseAll": false
+        }
+      ]
     },
     {
-      "id": "app",
-      "label": "App update only — preserves stored data: keyer settings AND saved Wi-Fi credentials. Use this to upgrade without losing your configuration.",
-      "filename": "a1keyer-cardputer-v0.2.0.bin",
-      "size": 1186768,
-      "sha256": "d6c382740476566ffb4fc14bceef191a85c06767e66b172cfc2bb5d3e699a1de",
-      "offset": "0x10000",
-      "eraseAll": false
+      "version": "v0.2.0",
+      "modes": [
+        {
+          "id": "full",
+          "label": "Full flash — recommended for new devices. Erases stored data: keyer settings (WPM, frequency, volume, keyer type, radio-keying output) AND saved Wi-Fi credentials. Use this if you want a clean state.",
+          "filename": "a1keyer-cardputer-v0.2.0-merged.bin",
+          "size": 1252304,
+          "sha256": "b9eb8eec57e56182e14b5408285a22bc8209bb6b39377eddddc58dd98d3dd577",
+          "offset": "0x0",
+          "eraseAll": true
+        },
+        {
+          "id": "app",
+          "label": "App update only — preserves stored data: keyer settings AND saved Wi-Fi credentials. Use this to upgrade without losing your configuration.",
+          "filename": "a1keyer-cardputer-v0.2.0.bin",
+          "size": 1186768,
+          "sha256": "d6c382740476566ffb4fc14bceef191a85c06767e66b172cfc2bb5d3e699a1de",
+          "offset": "0x10000",
+          "eraseAll": false
+        }
+      ]
+    },
+    {
+      "version": "v0.1.0",
+      "modes": [
+        {
+          "id": "full",
+          "label": "Full flash — recommended for new devices. Erases stored data: keyer settings (WPM, frequency, volume, keyer type, radio-keying output) AND saved Wi-Fi credentials. Use this if you want a clean state.",
+          "filename": "a1keyer-cardputer-v0.1.0-merged.bin",
+          "size": 666928,
+          "sha256": "b85bf2c2bd9d62ca40d9b95474b359ba9d3e774b87487bb7c513523f55a9ef08",
+          "offset": "0x0",
+          "eraseAll": true
+        },
+        {
+          "id": "app",
+          "label": "App update only — preserves stored data: keyer settings AND saved Wi-Fi credentials. Use this to upgrade without losing your configuration.",
+          "filename": "a1keyer-cardputer-v0.1.0.bin",
+          "size": 601392,
+          "sha256": "672fc9255cd58ddde670481037e0e8dda7587e27cc03a2fc7f02d0c2fd3711bf",
+          "offset": "0x10000",
+          "eraseAll": false
+        }
+      ]
     }
   ]
 }

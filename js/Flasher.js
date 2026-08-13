@@ -15,16 +15,26 @@ export class Flasher {
     this.serial = new SerialConnector();
     this.downloader = new FirmwareDownloader();
     this.manifest = null;
-    this.modes = [];
+    this.versions = [];          // ordered list of version strings, newest first
+    this.entries = {};           // { version: { modes: [...] } }
+    this.currentVersion = null;
     this._wire();
   }
 
   async init() {
     try {
       this.manifest = await this._loadManifest();
-      this.modes = this.manifest.modes;
-      if (this.modes.length === 0) throw Errors.noValidMode;
-      this.ui.setModeOptions(this.modes);
+      this.versions = this.manifest.versions.map((v) => v.version);
+      for (const v of this.manifest.versions) {
+        this.entries[v.version] = v;
+      }
+      if (this.versions.length === 0) throw Errors.noValidMode;
+      const def = this.manifest.defaultVersion && this.entries[this.manifest.defaultVersion]
+        ? this.manifest.defaultVersion
+        : this.versions[0];
+      this.currentVersion = def;
+      this.ui.setVersionOptions(this.versions, def);
+      this._refreshModeOptions();
       this._renderVersion(this._currentMode());
     } catch (e) {
       this.ui.error(e);
@@ -44,23 +54,28 @@ export class Flasher {
     if (!res.ok) throw Errors.network;
     try {
       const m = await res.json();
-      if (typeof m.version !== 'string' || !Array.isArray(m.modes) || m.modes.length === 0) {
-        throw new Error('missing fields');
+      if (!Array.isArray(m.versions) || m.versions.length === 0) {
+        throw new Error('missing versions');
       }
-      for (const mode of m.modes) {
-        if (
-          typeof mode.id !== 'string' ||
-          typeof mode.filename !== 'string' ||
-          typeof mode.size !== 'number' ||
-          typeof mode.sha256 !== 'string' ||
-          typeof mode.offset !== 'string' ||
-          typeof mode.eraseAll !== 'boolean'
-        ) {
-          throw new Error('invalid mode');
+      for (const v of m.versions) {
+        if (typeof v.version !== 'string' || !Array.isArray(v.modes) || v.modes.length === 0) {
+          throw new Error('invalid version entry');
         }
-        mode.address = parseInt(mode.offset, 16);
-        if (!Number.isFinite(mode.address)) throw new Error('invalid offset');
-        if (!mode.label) mode.label = DEFAULT_MODE_LABELS[mode.id] || mode.id;
+        for (const mode of v.modes) {
+          if (
+            typeof mode.id !== 'string' ||
+            typeof mode.filename !== 'string' ||
+            typeof mode.size !== 'number' ||
+            typeof mode.sha256 !== 'string' ||
+            typeof mode.offset !== 'string' ||
+            typeof mode.eraseAll !== 'boolean'
+          ) {
+            throw new Error('invalid mode');
+          }
+          mode.address = parseInt(mode.offset, 16);
+          if (!Number.isFinite(mode.address)) throw new Error('invalid offset');
+          if (!mode.label) mode.label = DEFAULT_MODE_LABELS[mode.id] || mode.id;
+        }
       }
       return m;
     } catch {
@@ -76,11 +91,29 @@ export class Flasher {
         this._renderVersion(this._currentMode());
       });
     }
+    if (this.ui.versionSelectEl) {
+      this.ui.versionSelectEl.addEventListener('change', () => {
+        this.currentVersion = this.ui.getSelectedVersion();
+        this._refreshModeOptions();
+        this._renderVersion(this._currentMode());
+      });
+    }
+  }
+
+  _modesForCurrentVersion() {
+    const entry = this.entries[this.currentVersion];
+    return entry ? entry.modes : [];
+  }
+
+  _refreshModeOptions() {
+    const modes = this._modesForCurrentVersion();
+    this.ui.setModeOptions(modes);
   }
 
   _currentMode() {
     const id = this.ui.getSelectedModeId();
-    return this.modes.find((m) => m.id === id) || this.modes[0];
+    const modes = this._modesForCurrentVersion();
+    return modes.find((m) => m.id === id) || modes[0];
   }
 
   _renderVersion(mode) {
@@ -89,7 +122,7 @@ export class Flasher {
       return;
     }
     const kb = (mode.size / 1024).toFixed(0);
-    this.ui.setVersion(`Firmware ${this.manifest.version} — ${mode.label} (${kb} KB)`);
+    this.ui.setVersion(`Firmware ${this.currentVersion} — ${mode.label} (${kb} KB)`);
   }
 
   async connect() {
@@ -104,7 +137,7 @@ export class Flasher {
 
       success = true;
       const mode = this._currentMode();
-      this.ui.setStatus(`Connected. Click "Flash" to install ${this.manifest?.version ?? 'the firmware'} (${mode?.label ?? 'selected mode'}).`);
+      this.ui.setStatus(`Connected. Click "Flash" to install ${this.currentVersion ?? 'the firmware'} (${mode?.label ?? 'selected mode'}).`);
     } catch (e) {
       this.ui.error(e);
     } finally {

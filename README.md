@@ -5,17 +5,22 @@ trainer. Lives at:
 
 https://fritzsche.github.io/A1Keyer-Flasher/
 
-A prebuilt binary (`a1keyer-cardputer-v0.2.0.bin` and a merged variant that
-includes the bootloader and partition table at `a1keyer-cardputer-v0.2.0-merged.bin`)
+A prebuilt binary (`a1keyer-cardputer-v0.3.0.bin` and a merged variant that
+includes the bootloader and partition table at `a1keyer-cardputer-v0.3.0-merged.bin`)
 is downloaded directly into the connected ESP32-S3 via `esptool-js` running
 in the browser. No driver install, no command-line tool.
+
+Older releases (`v0.1.0`, `v0.2.0`) are selectable from the version
+dropdown — useful when downgrading to test a bug, or when a device
+was shipped with an older image and you want to skip the
+intermediate releases.
 
 ## Flash modes
 
 The flasher offers two modes. Both produce identical running firmware —
 the only difference is what they wipe from flash.
 
-### Full flash (`a1keyer-cardputer-v0.2.0-merged.bin`, offset `0x0`)
+### Full flash (`a1keyer-cardputer-vX.Y.Z-merged.bin`, offset `0x0`)
 
 Recommended for new devices and for recovering from a misconfiguration.
 
@@ -27,7 +32,7 @@ Erases the entire flash including the **NVS partition**, so all
 - Saved Wi-Fi credentials and the last association state. After this mode,
   press `C` on the device to scan and pick a network again.
 
-### App update only (`a1keyer-cardputer-v0.2.0.bin`, offset `0x10000`)
+### App update only (`a1keyer-cardputer-vX.Y.Z.bin`, offset `0x10000`)
 
 Recommended for upgrading an already-configured device.
 

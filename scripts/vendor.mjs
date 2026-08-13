@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// vendor.mjs — fetch an A1Keyer release, verify SHA-256s, and write
-// ./<asset>.bin files + ./manifest.json into the flasher repo.
+// vendor.mjs — fetch an A1Keyer release, verify SHA-256s, and merge
+// the version into ./manifest.json alongside any older versions.
+// Downloads the matching <version>.bin files into the repo root.
 //
 // Usage: node scripts/vendor.mjs [version]
 //   version: a tag like v0.1.0, or "latest" (default).
@@ -12,8 +13,22 @@
 // Whichever are present are downloaded and the manifest is built with
 // the corresponding mode entries. If only one is present, the UI hides
 // the mode selector.
+//
+// Manifest schema (v2):
+//   {
+//     "defaultVersion": "v0.3.0",
+//     "versions": [
+//       { "version": "v0.3.0", "modes": [...] },
+//       { "version": "v0.2.0", "modes": [...] },
+//       { "version": "v0.1.0", "modes": [...] }
+//     ]
+//   }
+//
+// The list is sorted newest-first. Re-running with the same version
+// overwrites that version's entry in place. Running with a new version
+// appends it and promotes it to defaultVersion.
 
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
 const OWNER = 'fritzsche';
@@ -36,6 +51,16 @@ const MODES = {
   },
 };
 
+// --- version comparison (descending) -----------------------------------------
+function compareSemverDesc(a, b) {
+  const pa = a.replace(/^v/, '').split('.').map(Number);
+  const pb = b.replace(/^v/, '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    if ((pb[i] || 0) !== (pa[i] || 0)) return (pb[i] || 0) - (pa[i] || 0);
+  }
+  return 0;
+}
+
 const versionArg = process.argv[2] || 'latest';
 const apiUrl =
   versionArg === 'latest'
@@ -51,11 +76,12 @@ if (!res.ok) {
   process.exit(1);
 }
 const data = await res.json();
+const newVersion = data.tag_name;
 
 const appAsset = (data.assets || []).find((a) => APP_PATTERN.test(a.name));
 const mergedAsset = (data.assets || []).find((a) => MERGED_PATTERN.test(a.name));
 if (!appAsset && !mergedAsset) {
-  console.error(`No matching assets in release ${data.tag_name} (looked for app and merged patterns).`);
+  console.error(`No matching assets in release ${newVersion} (looked for app and merged patterns).`);
   process.exit(1);
 }
 
@@ -83,7 +109,7 @@ function findBodySha(filename) {
 }
 
 async function download(asset) {
-  console.log(`Downloading ${data.tag_name}: ${asset.name} (${asset.size} bytes)`);
+  console.log(`Downloading ${newVersion}: ${asset.name} (${asset.size} bytes)`);
   const dlRes = await fetch(asset.browser_download_url);
   if (!dlRes.ok) {
     console.error(`Asset download responded ${dlRes.status}`);
@@ -119,14 +145,14 @@ for (const asset of [appAsset, mergedAsset].filter(Boolean)) {
   downloaded.push(r);
 }
 
-const manifestModes = [];
+const newModes = [];
 for (const r of downloaded) {
   await writeFile(r.filename, r.buffer);
   console.log(`Wrote ${r.filename} (${r.size} bytes), SHA-256 ${r.sha256}.`);
 
   const id = MERGED_PATTERN.test(r.filename) ? 'full' : 'app';
   const m = MODES[id];
-  manifestModes.push({
+  newModes.push({
     id: m.id,
     label: m.label,
     filename: r.filename,
@@ -138,11 +164,48 @@ for (const r of downloaded) {
 }
 
 const modeOrder = { full: 0, app: 1 };
-manifestModes.sort((a, b) => modeOrder[a.id] - modeOrder[b.id]);
+newModes.sort((a, b) => modeOrder[a.id] - modeOrder[b.id]);
 
-const manifest = {
-  version: data.tag_name,
-  modes: manifestModes,
+// --- read existing manifest, migrate v1 → v2 if needed ---------------------
+async function readManifest() {
+  try {
+    await access('manifest.json');
+  } catch {
+    return { defaultVersion: null, versions: [] };
+  }
+  try {
+    const text = await readFile('manifest.json', 'utf8');
+    const m = JSON.parse(text);
+    if (Array.isArray(m.versions)) {
+      const def = typeof m.defaultVersion === 'string' ? m.defaultVersion : null;
+      return { defaultVersion: def, versions: m.versions };
+    }
+    // v1 → v2 migration: single { version, modes } shape.
+    if (typeof m.version === 'string' && Array.isArray(m.modes)) {
+      console.log(`Migrating manifest from v1 (${m.version}) to v2.`);
+      return { defaultVersion: m.version, versions: [{ version: m.version, modes: m.modes }] };
+    }
+    console.error('manifest.json is in an unrecognised shape; aborting.');
+    process.exit(1);
+  } catch (e) {
+    console.error(`manifest.json could not be read: ${e.message}`);
+    process.exit(1);
+  }
+}
+
+const manifest = await readManifest();
+
+// Replace any existing entry for this version; otherwise append.
+const filtered = manifest.versions.filter((v) => v.version !== newVersion);
+filtered.push({ version: newVersion, modes: newModes });
+filtered.sort((a, b) => compareSemverDesc(a.version, b.version));
+
+const out = {
+  // Only promote if the new version is the newest in the list. Re-vendoring
+  // an older version (e.g. back-filling v0.1.0 into an existing manifest)
+  // must not bump the default.
+  defaultVersion: filtered[0].version === newVersion ? newVersion : (manifest.defaultVersion || filtered[0].version),
+  versions: filtered,
 };
-await writeFile('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
-console.log(`Wrote manifest.json: ${data.tag_name}, modes: ${manifestModes.map((m) => m.id).join(', ')}`);
+await writeFile('manifest.json', JSON.stringify(out, null, 2) + '\n');
+console.log(`Wrote manifest.json: default ${out.defaultVersion}, ${out.versions.length} version(s): ${out.versions.map((v) => v.version).join(', ')}`);
