@@ -153,6 +153,7 @@ export class Flasher {
 
       this.ui.setStatus('Putting device into download mode…');
       await this._triggerUsbCdcDownloadMode();
+      this.ui.log('Note: Cardputer ADV uses native USB-Serial-JTAG — the browser cannot reset it. If the flash fails, hold BOOT, press RESET, release RESET, release BOOT, then click Flash again.');
 
       this.ui.setStatus('Connecting to chip…');
       transport = new Transport(this.serial.getPort());
@@ -163,7 +164,21 @@ export class Flasher {
         debugLogging: false,
       });
 
-      const chip = await esploader.main('no_reset');
+      let chip;
+      try {
+        chip = await esploader.main('no_reset');
+      } catch (e) {
+        // The Cardputer ADV is a USB-Serial-JTAG board — see
+        // _triggerUsbCdcDownloadMode for why the browser cannot
+        // reset it. esptool-js's "Failed to connect with the
+        // device" almost always means the chip is running the
+        // application, not the ROM bootloader, and the user needs
+        // to do the manual BOOT+RESET dance.
+        if (/Failed to connect/i.test(e?.message || '')) {
+          throw Errors.chipSyncFailed;
+        }
+        throw e;
+      }
       this.ui.log(`Chip: ${chip}`);
       if (!chip.toLowerCase().includes(this.config.expectedChip.toLowerCase())) {
         throw Errors.wrongChip;
@@ -208,36 +223,17 @@ export class Flasher {
   }
 
   async _triggerUsbCdcDownloadMode() {
-    // The Cardputer ADV (ESP32-S3, USB-Serial-JTAG, ARDUINO_USB_MODE=1)
-    // is a native-USB-CDC board: there are no real DTR/RTS lines, so
-    // esptool-js's normal reset toggle is a no-op. The 1200-baud
-    // open-before-close trick is the only reset path that works — the
-    // ESP32-S3 ROM detects a 1200-baud open on the CDC endpoint and
-    // reboots into the download-mode bootloader.
+    // The Cardputer ADV exposes its native USB-Serial-JTAG
+    // (ARDUINO_USB_MODE=1, no UART, no DTR/RTS). esptool.py resets
+    // these boards via a USB bus reset, which WebSerial cannot
+    // perform. The 1200-baud open-before-close trick (which works
+    // on USB-CDC boards) does NOT work on USB-Serial-JTAG.
     //
-    // The downstream Transport still owns the port lifecycle for the
-    // actual flash (open at 1500000, talk to the ROM, close) — this
-    // helper just sets up that fresh Transport by triggering and
-    // surviving the reset.
-    const port = this.serial.getPort();
-    try {
-      await port.open({ baudRate: 1200 });
-    } catch (e) {
-      // If the 1200-baud open fails, the device is NOT in download
-      // mode and esptool-js cannot reach it. Surface this directly
-      // instead of letting esptool-js fail with a generic
-      // "Failed to connect with the device" that gives the user
-      // no hint about what actually went wrong.
-      throw Errors.downloadModeResetFailed(e);
-    }
-    try { await port.close(); } catch {}
-    // The device has rebooted and re-enumerated on the USB bus.
-    // The old port reference is now stale — the path the original
-    // port object points to no longer exists. Pull a fresh port
-    // object from the granted list so the subsequent
-    // Transport.connect() opens against the live path.
-    await new Promise((r) => setTimeout(r, 1500));
-    const ok = await this.serial.refreshFromGranted();
-    if (!ok) throw Errors.deviceLostAfterReset;
+    // So this helper is a no-op: the user has to put the device
+    // into download mode manually (hold BOOT, press RESET, release
+    // RESET, release BOOT). `esploader.main('no_reset')` will then
+    // connect to the chip without trying to reset it.
+    //
+    // The clear user-facing error is in Errors.chipSyncFailed.
   }
 }

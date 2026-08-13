@@ -59,6 +59,16 @@ export class Errors {
     );
   }
 
+  static chipSyncFailed = new AppError(
+    'Device did not respond',
+    'esptool-js could not reach the ESP32-S3 ROM bootloader. The Cardputer ADV exposes its native USB-Serial-JTAG (no UART, no DTR/RTS lines), so the browser cannot reset it from software — esptool.py normally does this via a USB bus reset, but WebSerial cannot.\n\n' +
+    'Put the device in download mode manually:\n' +
+    '  1. Hold the BOOT button on the Cardputer.\n' +
+    '  2. While holding BOOT, press and release RESET.\n' +
+    '  3. Release BOOT.\n' +
+    'The device should stay enumerated as a serial port. Click "Flash" again — the flash will proceed without a software reset.'
+  );
+
   static downloadModeResetFailed(cause) {
     return new AppError(
       'Could not enter download mode',
