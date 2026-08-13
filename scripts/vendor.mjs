@@ -24,13 +24,13 @@ const MERGED_PATTERN = /^a1keyer-cardputer-v(\d+\.\d+\.\d+)-merged\.bin$/;
 const MODES = {
   full: {
     id: 'full',
-    label: 'Full flash (recommended for new devices, erases stored data)',
+    label: 'Full flash — recommended for new devices. Erases stored data: keyer settings (WPM, frequency, volume, keyer type, radio-keying output) AND saved Wi-Fi credentials. Use this if you want a clean state.',
     offset: '0x0',
     eraseAll: true,
   },
   app: {
     id: 'app',
-    label: 'App update only (preserves your saved settings)',
+    label: 'App update only — preserves stored data: keyer settings AND saved Wi-Fi credentials. Use this to upgrade without losing your configuration.',
     offset: '0x10000',
     eraseAll: false,
   },
