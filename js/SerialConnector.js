@@ -23,6 +23,16 @@ export class SerialConnector {
     }
   }
 
+  // Replace the held port with a different one (used after a USB-CDC
+  // device re-enumerates and the old port path is stale). Returns
+  // false if the granted-port list is empty.
+  async refreshFromGranted() {
+    const ports = await navigator.serial.getPorts();
+    if (ports.length === 0) return false;
+    this.port = ports[0];
+    return true;
+  }
+
   async close() {
     if (this.port) {
       try { await this.port.close(); } catch {}

@@ -208,13 +208,36 @@ export class Flasher {
   }
 
   async _triggerUsbCdcDownloadMode() {
+    // The Cardputer ADV (ESP32-S3, USB-Serial-JTAG, ARDUINO_USB_MODE=1)
+    // is a native-USB-CDC board: there are no real DTR/RTS lines, so
+    // esptool-js's normal reset toggle is a no-op. The 1200-baud
+    // open-before-close trick is the only reset path that works — the
+    // ESP32-S3 ROM detects a 1200-baud open on the CDC endpoint and
+    // reboots into the download-mode bootloader.
+    //
+    // The downstream Transport still owns the port lifecycle for the
+    // actual flash (open at 1500000, talk to the ROM, close) — this
+    // helper just sets up that fresh Transport by triggering and
+    // surviving the reset.
     const port = this.serial.getPort();
     try {
       await port.open({ baudRate: 1200 });
     } catch (e) {
-      this.ui.log(`Note: 1200-baud open rejected (${e.name}); relying on esptool-js reset.`);
+      // If the 1200-baud open fails, the device is NOT in download
+      // mode and esptool-js cannot reach it. Surface this directly
+      // instead of letting esptool-js fail with a generic
+      // "Failed to connect with the device" that gives the user
+      // no hint about what actually went wrong.
+      throw Errors.downloadModeResetFailed(e);
     }
     try { await port.close(); } catch {}
+    // The device has rebooted and re-enumerated on the USB bus.
+    // The old port reference is now stale — the path the original
+    // port object points to no longer exists. Pull a fresh port
+    // object from the granted list so the subsequent
+    // Transport.connect() opens against the live path.
     await new Promise((r) => setTimeout(r, 1500));
+    const ok = await this.serial.refreshFromGranted();
+    if (!ok) throw Errors.deviceLostAfterReset;
   }
 }

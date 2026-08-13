@@ -59,6 +59,18 @@ export class Errors {
     );
   }
 
+  static downloadModeResetFailed(cause) {
+    return new AppError(
+      'Could not enter download mode',
+      `The 1200-baud open is what reboots the Cardputer ADV into the ROM download-mode bootloader. It failed: ${cause?.message || cause}. Close any other app that might be holding the serial port (Arduino IDE, esptool.py, screen, a previous tab) and try again.`
+    );
+  }
+
+  static deviceLostAfterReset = new AppError(
+    'Device did not reappear after reset',
+    'After the 1200-baud reset the device should re-enumerate within ~1.5 s. It did not. Unplug the USB cable, plug it back in, and try again. If it still fails, hold BOOT while pressing RESET, release RESET, then release BOOT to enter download mode manually.'
+  );
+
   static toUser(err) {
     if (err instanceof AppError) {
       return { title: err.title, hint: err.hint };
