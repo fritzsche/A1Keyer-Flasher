@@ -98,3 +98,63 @@ genuinely effective.
 
 Full design — NVS schema, state machine, error reporting, boot
 ordering — is in `docs/network.md` in the A1Keyer repository.
+
+## Flashing the firmware
+
+The Cardputer ADV exposes its native **USB-Serial-JTAG** peripheral
+(`ARDUINO_USB_MODE=1` in the A1Keyer firmware build — no UART, no real
+DTR/RTS lines). esptool.py normally resets these boards by issuing a
+USB bus reset via libusb, which WebSerial cannot replicate. So the
+browser cannot put the device into download mode on its own; you have
+to do it manually. The "How to flash" panel at the top of the flasher
+page has the steps in expanded form.
+
+### Step-by-step
+
+1. Plug the USB-C cable into the Cardputer. Open the flasher URL in
+   Chrome or Edge (desktop — or Chrome on Android with the WebSerial
+   polyfill). Firefox and Safari do not support WebSerial.
+2. Click **Connect device** and pick the Cardputer's serial port from
+   the browser's picker.
+3. **Put the device in download mode** by holding the <kbd>BOOT</kbd>
+   button, pressing and releasing <kbd>RESET</kbd>, then releasing
+   <kbd>BOOT</kbd>. The screen may go blank — that is expected.
+4. Click **Flash**. The flash proceeds without a software reset.
+5. After the flash completes, press <kbd>RESET</kbd> once on the device
+   to boot into the new firmware. (The post-flash reset is also done
+   by the user, not the browser, for the same reason.)
+6. If the flash fails with "Device did not respond", the chip probably
+   rebooted back into the application between step 3 and step 4. Redo
+   the BOOT+RESET dance and click **Flash** again.
+
+### First-flash exception
+
+On a brand-new device that has never been flashed, the application
+isn't running yet and the chip is already in download mode. You can
+skip the BOOT+RESET dance on the first flash. From the second flash
+onwards, follow steps 3–4 each time.
+
+### Why this isn't fixable in software
+
+For comparison: esptool.py's `hard_reset` for ESP32-S3 (when
+`uses_usb_otg=True`) does a watchdog reset only if the GPIO0 strapping
+register is low — which requires the user to hold BOOT anyway. The
+actual USB bus reset is the one operation the browser cannot perform,
+because:
+
+- WebSerial's `setDTR`/`setRTS` translate to USB CDC control signals
+  that the ESP32-S3 ROM ignores on USB-Serial-JTAG.
+- The 1200-baud open-before-close trick is a UART-bootloader concept
+  and does not work on USB-Serial-JTAG.
+- WebUSB could theoretically issue a USB bus reset, but the OS CDC
+  driver claims the device (USB class 0x02), so browsers block
+  WebUSB access to it.
+- Even [esp-web-tools](https://github.com/esphome/esp-web-tools), the
+  Espressif-blessed reference flasher, falls back to the same
+  "hold BOOT" instruction for ESP32-S3 with native USB.
+
+In short: every browser-based flasher for the Cardputer ADV today
+requires the user to do the BOOT+RESET dance, and that will not
+change until either the chip gains a register-controlled soft reset
+that esptool-js knows about, or browsers expose a path to the
+device's USB bus reset through a non-CDC API.

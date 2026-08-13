@@ -162,6 +162,39 @@ details summary {
 
 details[open] summary { border-bottom: 1px solid var(--border); }
 
+.how-to summary {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.how-to-body {
+  padding: 4px 20px 16px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.how-to-body p { margin: 10px 0; }
+.how-to-body ol { margin: 8px 0; padding-left: 22px; }
+.how-to-body li { margin: 4px 0; }
+
+.how-to-body kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 0 1px;
+  font: 0.82rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  vertical-align: 1px;
+}
+
+.how-to-body .muted {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
 #log {
   margin: 0;
   padding: 12px 16px;

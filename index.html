@@ -20,6 +20,37 @@
 
     <div id="banner" class="banner" hidden></div>
 
+    <details class="how-to" open>
+      <summary>How to flash (Cardputer ADV — read this first)</summary>
+      <div class="how-to-body">
+        <p>
+          The Cardputer ADV exposes its native
+          <strong>USB-Serial-JTAG</strong> peripheral (no UART, no DTR/RTS lines).
+          The browser cannot reset it from software — esptool.py normally does a
+          USB bus reset via libusb, which WebSerial cannot replicate. You have to
+          put the device into download mode manually.
+        </p>
+        <ol>
+          <li>Plug the USB-C cable into the Cardputer.</li>
+          <li>Click <strong>Connect device</strong> and pick the serial port from the browser's picker.</li>
+          <li>
+            <strong>On the device:</strong> hold the <kbd>BOOT</kbd> button, press and release
+            <kbd>RESET</kbd>, then release <kbd>BOOT</kbd>. The screen may go blank — that's expected.
+          </li>
+          <li>Click <strong>Flash</strong>. The flash will proceed without a software reset.</li>
+          <li>
+            After the flash completes, press <kbd>RESET</kbd> once on the device to boot into the new
+            firmware (the browser cannot do the post-flash reset either).
+          </li>
+        </ol>
+        <p class="muted">
+          The first time you flash a brand-new device, the application isn't running yet, so the
+          chip is in download mode on its own — you can skip the BOOT+RESET dance. From the second
+          flash onwards, follow steps 3–4 each time.
+        </p>
+      </div>
+    </details>
+
     <div class="mode" id="mode-row" hidden>
       <label for="mode">Flash mode:</label>
       <select id="mode"></select>
