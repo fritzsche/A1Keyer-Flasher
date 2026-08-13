@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 document.addEventListener('DOMContentLoaded', () => {
   const ui = new ProgressReporter({
     statusEl: $('status'),
-    versionEl: $('version'),
+    versionEl: $('firmware-info'),
     progressEl: $('progress'),
     logEl: $('log'),
     bannerEl: $('banner'),
