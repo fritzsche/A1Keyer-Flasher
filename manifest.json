@@ -1,6 +1,29 @@
 {
-  "defaultVersion": "v0.3.0",
+  "defaultVersion": "v0.4.0",
   "versions": [
+    {
+      "version": "v0.4.0",
+      "modes": [
+        {
+          "id": "full",
+          "label": "Full flash — recommended for new devices. Erases stored data: keyer settings (WPM, frequency, volume, keyer type, radio-keying output) AND saved Wi-Fi credentials. Use this if you want a clean state.",
+          "filename": "a1keyer-cardputer-v0.4.0-merged.bin",
+          "size": 1334560,
+          "sha256": "454e1df2d599657c654071814cad950d3636339c01d172b7c8581459fa7f49f4",
+          "offset": "0x0",
+          "eraseAll": true
+        },
+        {
+          "id": "app",
+          "label": "App update only — preserves stored data: keyer settings AND saved Wi-Fi credentials. Use this to upgrade without losing your configuration.",
+          "filename": "a1keyer-cardputer-v0.4.0.bin",
+          "size": 1269024,
+          "sha256": "7073803f9db45a64c0dd2fb8224c6de5683f610e353a63d5ccfcb06deb29666c",
+          "offset": "0x10000",
+          "eraseAll": false
+        }
+      ]
+    },
     {
       "version": "v0.3.0",
       "modes": [
