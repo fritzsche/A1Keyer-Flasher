@@ -5,8 +5,8 @@ trainer. Lives at:
 
 https://fritzsche.github.io/A1Keyer-Flasher/
 
-A prebuilt binary (`a1keyer-cardputer-v0.4.0.bin` and a merged variant that
-includes the bootloader and partition table at `a1keyer-cardputer-v0.4.0-merged.bin`)
+A prebuilt binary (`a1keyer-cardputer-v0.5.0.bin` and a merged variant that
+includes the bootloader and partition table at `a1keyer-cardputer-v0.5.0-merged.bin`)
 is downloaded directly into the connected ESP32-S3 via `esptool-js` running
 in the browser. No driver install, no command-line tool.
 
